@@ -40,6 +40,16 @@ class ProductController {
         }
     }
 
+    @GetMapping("/readyz")
+    ResponseEntity<Void> ready() {
+        try {
+            cefas.get().uri("/readyz").retrieve().toBodilessEntity();
+            return ResponseEntity.noContent().build();
+        } catch (RestClientException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "CefasDB is not ready", e);
+        }
+    }
+
     @PostMapping("/products")
     ResponseEntity<Product> put(@RequestBody Product product) {
         if (product.id() == null || !product.id().matches("[a-zA-Z0-9_-]{1,40}")
